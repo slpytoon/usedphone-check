@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중고폰 거래 점검</title>
+<meta name="claude:search" content="중고폰을 사기 전에 확인할 항목을 하나씩 체크하는 한국어 도구입니다. 아이폰과 갤럭시, 직거래와 택배를 고르고 항목마다 괜찮음, 이상함, 모름을 누르면 노란 화면의 큰 휴대폰 그림에 거래 판정이 나옵니다. 판매자에게 보낼 질문을 복사할 수 있습니다. 중고 스마트폰 구매 체크리스트, 사기 예방 점검표.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17150c);--ink:light-dark(#17150c,#fff8dc);--soft:light-dark(#5b5746,#c9c2a2);--line:light-dark(#dcd8c8,#454029);--hero:light-dark(#ffd21f,#3a3000);--ok:light-dark(#146c43,#6fd6a2);--bad:light-dark(#c42410,#ff8d78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+h1,h2{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:30px}h3{font-size:17px;margin:0}p{margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>div{max-width:1120px;margin:auto}
+.hero{background:var(--hero)}
+.hero>div{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:40px;align-items:center}
+.intro{display:grid;gap:20px}.intro>p{max-width:34em;font-size:17px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+legend{font-weight:700;margin-bottom:6px;padding:0}
+button{font:inherit;font-weight:500;min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid #2d6cff;outline-offset:2px}
+.phone{background:#24221a;border-radius:44px;padding:12px;box-shadow:inset 0 0 0 2px #6b664f,14px 14px 0 rgba(0,0,0,.18)}
+.screen{border-radius:33px;height:470px;padding:16px 20px 24px;display:flex;flex-direction:column;color:#17150c;background:#fffdf3}
+.screen::before{content:"";width:84px;height:22px;border-radius:12px;background:#24221a;align-self:center;flex:none}
+.screen[data-v=stop]{background:#c42410;color:#fff}.screen[data-v=ok]{background:#146c43;color:#fff}.screen[data-v=warn]{background:#ffb35c}
+.screen strong{font:400 34px/1.12 "Do Hyeon","Noto Sans KR",sans-serif;margin:auto 0 12px}
+.screen p{font-size:15px}.meter{height:10px;border-radius:5px;margin-top:auto;border:1.5px solid;overflow:hidden}
+.meter i{display:block;height:100%;background:currentColor}.screen small{font-size:14px;margin-top:8px}
+section>div>header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:8px}
+.list{list-style:none;margin:0 0 44px;padding:0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 28px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
+.list p{color:var(--soft);max-width:44em}.list mark{background:none;color:var(--bad);font-size:14px;font-weight:700;margin-left:8px}
+.list a{color:inherit;font-weight:700}.ans{display:flex;gap:6px}.ans button{padding:8px 12px}
+.ans [data-a=ok][aria-pressed=true]{background:var(--ok);border-color:var(--ok)}.ans [data-a=bad][aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+.ask{background:var(--hero)}.ask pre{white-space:pre-wrap;font:inherit;background:var(--bg);padding:20px;border-radius:12px;margin:0;max-width:760px}
+.help ul{padding-left:20px;max-width:44em}.help li{margin:8px 0}.help small{color:var(--soft);font-size:14px}
+.help a{color:inherit;font-weight:700}
+#bar{position:sticky;bottom:0;background:var(--ink);color:var(--bg);padding:12px max(5vw,16px);font-weight:700;display:none}
+@media(max-width:720px){.hero>div{grid-template-columns:minmax(0,1fr);gap:28px}.phone{width:min(290px,100%);margin:auto}.screen{height:390px}.list li{grid-template-columns:minmax(0,1fr)}.ans button{flex:1}#bar{display:block}}
+</style></head><body>
+<main>
+<div class="band hero"><div>
+ <div class="intro">
+  <h1>중고폰, 돈 보내기 전에 확인하세요</h1>
+  <p>항목마다 확인한 결과를 누르면 거래해도 될지 휴대폰 화면에 알려드립니다. 답은 이 브라우저에만 저장됩니다.</p>
+  <fieldset id="os"><legend>어떤 폰인가요?</legend><button data-k="os" data-v="ip">아이폰</button><button data-k="os" data-v="gx">갤럭시</button></fieldset>
+  <fieldset id="way"><legend>어떻게 받나요?</legend><button data-k="way" data-v="meet">직거래</button><button data-k="way" data-v="post">택배</button></fieldset>
+ </div>
+ <div class="phone"><div class="screen" id="screen" role="status"><strong id="vt"></strong><p id="vd"></p><div class="meter"><i id="vm"></i></div><small id="vc"></small></div></div>
+</div></div>
+<section class="band"><div>
+ <header><h2>돈 보내기 전</h2><button id="reset">처음부터 다시</button></header>
+ <ul class="list" id="before"></ul>
+ <header><h2 id="h2">만나서 직접</h2></header>
+ <ul class="list" id="after" style="margin-bottom:0"></ul>
+</div></section>
+<section class="band ask"><div>
+ <header><h2>판매자에게 보낼 질문</h2><button id="copy">질문 복사</button></header>
+ <pre id="msg"></pre>
+</div></section>
+<section class="band help"><div>
+ <h2>이미 돈을 보냈는데 이상하다면</h2>
+ <ul><li>대화, 판매 글, 계좌번호, 이체 내역을 바로 캡처하세요. 글이 지워질 수 있습니다.</li>
+ <li>거래한 플랫폼에 신고하고, 안전결제라면 구매확정을 누르지 마세요.</li>
+ <li><a href="https://ecrm.police.go.kr">경찰청 사이버범죄 신고시스템</a>에 신고하세요. 급하면 112에 전화하세요.</li>
+ <li>뒷판이 부푼 폰은 켜거나 충전하지 말고, 누르지 말고 서비스센터에 문의하세요.</li></ul>
+ <small>이 점검표는 참고용이며 안전한 거래를 보장하지 않습니다. 메뉴 이름은 기종과 버전에 따라 다를 수 있습니다.</small>
+</div></section>
+</main>
+<div id="bar" aria-hidden="true"></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+// s: 이상하면 거래를 멈춰야 하는 항목
+const items=[
+{id:'price',g:'before',t:'가격이 시세와 비슷한가요?',d:'같은 모델과 용량의 다른 글 여러 개와 비교하세요. 눈에 띄게 싸면 사기나 숨긴 고장을 의심하세요.'},
+{id:'pay',g:'before',s:1,t:'플랫폼 안에서만 대화하고 결제하나요?',d:'외부 메신저로 옮기자고 하거나, 판매자가 보낸 결제 링크로 내라고 하면 이상함입니다. 가짜 안전결제 사이트일 수 있습니다.'},
+{id:'fraud',g:'before',s:1,t:'판매자 연락처와 계좌에 신고 이력이 없나요?',d:'<a href="https://ecrm.police.go.kr">경찰청</a>과 <a href="https://thecheat.co.kr">더치트</a>에서 조회하세요. 신고가 없다고 안전이 보장되지는 않습니다.'},
+{id:'photo',g:'before',t:'오늘 찍은 실물 사진을 받았나요?',d:'종이에 오늘 날짜를 적어 폰과 함께 찍어 달라고 하세요. 거절하거나 미루면 이상함입니다.'},
+{id:'imei',g:'before',s:1,t:'분실·도난 신고된 폰이 아닌가요?',d:'판매자에게 IMEI 15자리를 개인 대화로 받아 <a href="https://www.imei.kr">imei.kr</a>에서 조회하고 결과를 캡처하세요. 번호가 두 개면 둘 다 조회하세요.'},
+{id:'match',g:'after',s:1,t:'폰의 IMEI가 미리 받은 번호와 같나요?',d:'전화 앱에서 *#06#을 누르면 나옵니다. 다르면 조회한 폰과 다른 폰입니다.'},
+{id:'lock',g:'after',s:1,t:'이전 주인의 계정이 완전히 빠졌나요?',ip:'설정 맨 위에 판매자의 Apple 계정이 없어야 합니다. 초기화한 뒤 처음 켤 때 이전 계정 암호를 요구하면 쓸 수 없는 폰입니다.',gx:'설정의 계정 목록에 판매자의 구글·삼성 계정이 없어야 합니다. 초기화한 뒤 이전 계정을 요구하면 쓸 수 없는 폰입니다.'},
+{id:'swell',g:'after',s:1,t:'뒷판이나 화면이 들뜨지 않았나요?',d:'옆에서 보고 틈이 벌어졌는지 확인하세요. 배터리가 부푼 것일 수 있으니 누르지 말고 거래를 멈추세요.'},
+{id:'batt',g:'after',t:'배터리 상태가 괜찮나요?',ip:'설정 → 배터리 → 배터리 성능 상태를 보세요. 최대 용량이 80% 미만이거나 서비스 문구가 있으면 이상함입니다.',gx:'Samsung Members 앱의 진단에서 배터리 상태를 확인하세요. 정상이 아니면 이상함입니다.'},
+{id:'sim',g:'after',s:1,t:'내 유심으로 전화와 데이터가 되나요?',d:'내 유심을 넣고 실제로 전화를 걸고, 와이파이를 끈 채 인터넷을 열어 보세요.'},
+{id:'disp',g:'after',t:'화면에 잔상, 줄, 터치 안 되는 곳이 없나요?',ip:'흰 화면과 검은 화면을 띄워 보고, 앱 아이콘을 길게 눌러 화면 구석구석 끌어 보세요.',gx:'전화 앱에서 *#0*#을 누르면 화면 점검 메뉴가 나옵니다. 안 나오는 기종은 흰 화면을 띄우고 구석까지 터치하세요.'},
+{id:'parts',g:'after',t:'카메라, 소리, 충전, 버튼이 모두 되나요?',d:'앞뒤 카메라로 찍고, 녹음해서 들어 보고, 지문이나 얼굴 인식을 등록하고, 충전기를 꽂아 보세요.'},
+{id:'fix',g:'after',t:'수리 이력이 설명과 같나요?',ip:'설정 → 일반 → 정보의 부품 및 서비스 내역을 보세요. 알 수 없는 부품이 있거나 설명과 다르면 이상함입니다.',gx:'수리 내역서를 요청하고, 나사나 틈에 뜯은 흔적이 있는지 보세요. 설명과 다르면 이상함입니다.'}];
+const KEY='usedphone-v1';let st={os:'ip',way:'meet',a:{}};
+const good=o=>o&&typeof o==='object'&&o.a&&typeof o.a==='object';
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));if(good(o))st=o}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}window.claude?.hot?.snapshot?.(()=>st)};
+const verdict=()=>{
+ const bad=items.filter(i=>st.a[i.id]==='bad'),left=l=>l.filter(i=>st.a[i.id]!=='ok'&&st.a[i.id]!=='bad');
+ const stop=bad.filter(i=>i.s),b=left(items.filter(i=>i.g==='before')),all=left(items),post=st.way==='post';
+ if(stop.length)return['stop','거래를 멈추세요',post&&stop.some(i=>i.g==='after')?'위험한 문제가 있습니다. 구매확정을 누르지 말고 플랫폼에 환불을 요청하세요.':'위험한 문제가 있습니다. 싸게 준다고 해도 사지 마세요.'];
+ if(b.length)return['wait','아직 돈을 보내지 마세요','돈 보내기 전에 확인할 것이 '+b.length+'개 남았습니다.'];
+ if(all.length)return['wait',post?'안전결제로만 보내세요':'만나서 확인하세요',(post?'폰을 받으면 구매확정 전에 ':'만나서 돈을 보내기 전에 ')+all.length+'개를 더 확인하세요.'+(bad.length?' 이상한 점도 '+bad.length+'개 있습니다.':'')];
+ if(bad.length)return['warn','다시 생각해 보세요','이상한 점이 '+bad.length+'개 있습니다. 수리비를 알아보고 가격을 깎거나 다른 폰을 찾으세요.'];
+ return['ok','확인한 문제는 없어요','모든 항목이 괜찮습니다. 대화와 거래 내역은 보관해 두세요.'];
+};
+const L={ok:'괜찮음',bad:'이상함',no:'모름'};
+const row=i=>`<li><div><h3>${i.t}${i.s?'<mark>필수</mark>':''}</h3><p>${i.d||i[st.os]}</p></div><div class="ans" role="group" aria-label="${i.t}">${Object.keys(L).map(a=>`<button id="${i.id}-${a}" data-i="${i.id}" data-a="${a}" aria-pressed="${st.a[i.id]===a}">${L[a]}</button>`).join('')}</div></li>`;
+const draw=()=>{
+ const f=document.activeElement?.id;
+ for(const g of['before','after'])$(g).innerHTML=items.filter(i=>i.g===g).map(row).join('');
+ for(const b of document.querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v);
+ const[v,t,d]=verdict(),n=items.filter(i=>['ok','bad'].includes(st.a[i.id])).length;
+ $('screen').dataset.v=v;$('vt').textContent=t;$('vd').textContent=d;$('vm').style.width=n/items.length*100+'%';$('vc').textContent=`${items.length}개 중 ${n}개 확인`;
+ $('bar').textContent=`${t} (${n}/${items.length})`;
+ $('h2').textContent=st.way==='post'?'받자마자, 구매확정 전에':'만나서, 돈 보내기 전에';
+ $('msg').textContent=['안녕하세요, 구매 전에 몇 가지만 여쭤볼게요.','','1. 오늘 날짜를 적은 종이와 함께 찍은 실물 사진을 보내주실 수 있나요?','2. 분실·도난 조회를 하려고 합니다. IMEI 번호를 알려주실 수 있나요?',st.os==='ip'?'3. 배터리 성능 상태 화면을 캡처해 주실 수 있나요?':'3. Samsung Members 배터리 진단 화면을 캡처해 주실 수 있나요?','4. 수리하거나 부품을 바꾼 적이 있나요?','5. 계정 로그아웃과 초기화가 되어 있나요?',st.way==='post'?'6. 플랫폼 안전결제로 거래할 수 있나요?':'6. 만나서 유심을 넣고 확인한 뒤 결제해도 될까요?'].join('\n');
+ if(f)$(f)?.focus({preventScroll:true});
+};
+let undo=null,tm;
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='copy'){const say=t=>{b.textContent=t;setTimeout(()=>b.textContent='질문 복사',1800)};
+  (navigator.clipboard?.writeText($('msg').textContent)||Promise.reject()).then(()=>say('복사했어요'),()=>{getSelection().selectAllChildren($('msg'));say('선택된 글을 복사하세요')});return}
+ clearTimeout(tm);
+ if(b.id==='reset'){if(undo){st.a=undo;undo=null;b.textContent='처음부터 다시'}else{undo=st.a;st.a={};b.textContent='되돌리기';tm=setTimeout(()=>{undo=null;b.textContent='처음부터 다시'},8000)}}
+ else{undo=null;$('reset').textContent='처음부터 다시';if(d.k)st[d.k]=d.v;else if(st.a[d.i]===d.a)delete st.a[d.i];else st.a[d.i]=d.a}
+ save();draw();
+});
+const start=o=>{if(good(o))st=o;draw()};
+load();draw();const hot=window.claude?.hot;
+if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
+}
+</script></body></html>
